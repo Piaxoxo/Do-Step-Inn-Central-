@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex" />
 <meta name="theme-color" content="#17110a" />
 <link rel="stylesheet" href="/assets/css/fonts.css?v=6" />
-<link rel="stylesheet" href="/stepinn/style.css?v=5" />
+<link rel="stylesheet" href="/stepinn/style.css?v=6" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
 </head>
 <body>
@@ -214,6 +214,7 @@
     </div>
     <div class="footer__legal">
       <span>© <span id="yr">2026</span> Do Step Inn · Wien</span>
+      <span class="footer__legalnav"><a href="/stepinn/impressum">Impressum</a> · <a href="/stepinn/datenschutz">Datenschutz</a> · <a href="/stepinn/agb">AGB</a></span>
       <span>Kern Beherbergungsbetriebs GmbH</span>
     </div>
   </div>
@@ -247,7 +248,11 @@
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
     var pts=[];
     HOUSES.forEach(function(h){
-      var m=L.circleMarker([h.lat,h.lng],{radius:11,color:'#fff',weight:3,fillColor:h.color,fillOpacity:1}).addTo(map);
+      var isBF=h.key==='befree';
+      var big=isBF?'Be Free':h.name.split('— ')[1];
+      var top=isBF?'Hostel':'Do Step Inn';
+      var icon=L.divIcon({className:'logopin-wrap',html:'<div class="logopin" style="--c:'+h.color+'"><i>'+top+'</i><b>'+big+'</b></div>',iconSize:[0,0],iconAnchor:[0,0]});
+      var m=L.marker([h.lat,h.lng],{icon:icon}).addTo(map);
       m.bindPopup('<div class="pop"><h4>'+h.name+'</h4><address>'+h.addr+' · '+h.sub+'</address>'+
         '<div class="pa"><a href="'+h.route+'" target="_blank" rel="noopener">Route planen →</a>'+
         '<a href="'+h.web+'" target="_blank" rel="noopener">Website ↗</a></div></div>');

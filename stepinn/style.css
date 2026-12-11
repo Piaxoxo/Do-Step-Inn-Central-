@@ -162,6 +162,24 @@ section{padding:clamp(3rem,7vw,5.5rem) 0}
 @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}}
 .center{text-align:center;margin-left:auto;margin-right:auto}
 
+/* legal pages */
+.legal{max-width:76ch;margin:0 auto}
+.legal .lead{font-size:1.08rem;color:#3a2f24}
+.legal section.sec{border-top:1px solid var(--line);padding:1.6rem 0;counter-increment:ls}
+.legal{counter-reset:ls}
+.legal h3{font-size:1.18rem;margin:0 0 .8rem;display:flex;gap:.6ch;align-items:baseline}
+.legal h3::before{content:counter(ls,decimal-leading-zero);color:var(--amber-deep);font-family:var(--mono);font-size:.82rem;font-weight:400}
+.legal p{color:#3a2f24;margin:.6rem 0}
+.legal a{color:var(--amber-deep)}
+.legal ul{margin:.6rem 0;padding-left:1.1rem;color:#3a2f24}
+.legal ul li{margin:.35rem 0}
+.deflist{display:grid;grid-template-columns:minmax(10rem,14rem) 1fr;gap:.5rem 1.4rem;margin:.4rem 0}
+.deflist dt{font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding-top:.15rem}
+.deflist dd{margin:0;color:var(--ink);font-weight:500}
+.legal .flag{display:inline-block;background:#fff4dc;color:var(--amber-deep);border:1px solid var(--amber);border-radius:6px;font-family:var(--mono);font-size:.62rem;letter-spacing:.06em;padding:.08rem .45rem;margin-left:.35rem;vertical-align:middle;white-space:nowrap}
+.legal .updated{font-family:var(--mono);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-top:.4rem}
+@media(max-width:620px){.deflist{grid-template-columns:1fr;gap:.1rem .5rem}.deflist dd{margin-bottom:.7rem}}
+
 /* interactive map */
 .mapwrap{display:grid;grid-template-columns:1.55fr 1fr;gap:1.4rem;align-items:stretch}
 #dsi-map{height:480px;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:#e9e2d4;z-index:0}
@@ -181,6 +199,14 @@ section{padding:clamp(3rem,7vw,5.5rem) 0}
 .routecard .ra{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.45rem}
 .routecard .ra .btn{padding:.42rem .85rem;font-size:.8rem}
 @media(max-width:860px){.mapwrap{grid-template-columns:1fr}#dsi-map{height:360px}.routelist{max-height:none;overflow:visible}}
+/* branded logo markers on the map */
+.logopin-wrap{background:none;border:0}
+.logopin{position:relative;transform:translate(-50%,-100%);display:inline-flex;flex-direction:column;align-items:center;justify-content:center;white-space:nowrap;background:#fff;border:2px solid var(--c);border-radius:13px;padding:.3rem .62rem .34rem;box-shadow:0 10px 22px -10px rgba(0,0,0,.5);line-height:1;cursor:pointer;transition:transform .15s}
+.logopin:hover{transform:translate(-50%,-100%) scale(1.05)}
+.logopin b{font-family:var(--display);font-weight:600;font-size:.92rem;color:var(--c);letter-spacing:.01em}
+.logopin i{font-family:var(--mono);font-style:normal;font-size:.5rem;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-bottom:.16rem}
+.logopin::after{content:"";position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:7px solid var(--c)}
+.logopin::before{content:"";position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:5px solid #fff;z-index:1}
 
 /* house feature + photo strips (Häuser page) */
 .housewrap{margin:0 0 clamp(2.6rem,6vw,4.2rem)}
