@@ -13,7 +13,7 @@ import json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SRC = os.path.join(ROOT, 'tools', 'stepinn', 'pages')
 OUT = os.path.join(ROOT, 'stepinn')
-V = '8'  # cache-busting version for css/js/i18n
+V = '9'  # cache-busting version for css/js/i18n
 
 LANGS = [('de', 'Deutsch'), ('en', 'English'), ('es', 'Español'), ('fr', 'Français'), ('it', 'Italiano'),
          ('pt', 'Português'), ('nl', 'Nederlands'), ('pl', 'Polski'), ('cs', 'Čeština'), ('sk', 'Slovenčina'),

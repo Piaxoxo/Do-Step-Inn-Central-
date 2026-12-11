@@ -1,6 +1,6 @@
 /* Do Step Inn — shared behaviour: languages, header, parallax, reveal-on-scroll, map with logo markers. */
 (function(){
-  var V='8';
+  var V='9';
   var doc=document, root=doc.documentElement;
   var LANGS=['de','en','es','fr','it','pt','nl','pl','cs','sk','hu','ro','hr','ru','uk','tr','zh','ja','ko','ar'];
   var RTL=['ar'];
@@ -12,10 +12,10 @@
   function route(addr){return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(addr);}
   /* Pin positions are approximate (by district); the route buttons use the exact address. */
   var HOUSES=[
-    {key:'home',name:'Do Step Inn — Home',color:'#a8846c',lat:48.1969,lng:16.3330,addr:'Felberstraße 20, 1150 Wien',sub:'gegenüber Westbahnhof',web:'https://dostepinnhome.com'},
-    {key:'central',name:'Do Step Inn — Central',color:'#F08A0B',lat:48.1861,lng:16.3752,addr:'Südtiroler Platz 3, 1040 Wien',sub:'am Hauptbahnhof',web:'https://dostepinncentral.at'},
-    {key:'living',name:'Do Step Inn — Living',color:'#1fa37e',lat:48.1773,lng:16.3340,addr:'Wurmbstraße 36, 1120 Wien',sub:'Meidling',web:'https://dostepinn-living.at'},
-    {key:'befree',name:'Be Free Hostel',color:'#9a4fd0',lat:48.1951,lng:16.3290,addr:'Beingasse 13, 1150 Wien',sub:'nahe Westbahnhof',web:'https://befree-hostel.com',down:true}
+    {key:'home',name:'Do Step Inn — Home',color:'#a8846c',lat:48.19713,lng:16.33420,addr:'Felberstraße 20, 1150 Wien',sub:'gegenüber Westbahnhof',web:'https://dostepinnhome.com',down:true},
+    {key:'central',name:'Do Step Inn — Central',color:'#F08A0B',lat:48.18664,lng:16.37260,addr:'Südtiroler Platz 3, 1040 Wien',sub:'am Hauptbahnhof',web:'https://dostepinncentral.at'},
+    {key:'living',name:'Do Step Inn — Living',color:'#1fa37e',lat:48.17177,lng:16.33301,addr:'Wurmbstraße 36, 1120 Wien',sub:'Meidling',web:'https://dostepinn-living.at'},
+    {key:'befree',name:'Be Free Hostel',color:'#9a4fd0',lat:48.19822,lng:16.33266,addr:'Beingasse 13, 1150 Wien',sub:'nahe Westbahnhof',web:'https://befree-hostel.com'}
   ];
   HOUSES.forEach(function(h){h.route=route(h.addr);h.logo='/assets/img/logos/'+h.key+'.png';});
 
@@ -131,7 +131,7 @@
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
     var pts=[];
     HOUSES.forEach(function(h){
-      /* Home and Be Free are neighbours: Be Free's logo hangs below its point so the two never overlap. */
+      /* Home and Be Free are neighbours (Be Free ~150 m north): Home's logo hangs below its point so the two never overlap. */
       var icon=L.divIcon({className:'logopin-wrap',iconSize:[0,0],iconAnchor:[0,0],popupAnchor:[0,h.down?4:-62],
         html:'<div class="logopin'+(h.down?' logopin--down':'')+'" style="--c:'+h.color+'"><img src="'+h.logo+'" alt="'+h.name+'" /></div>'});
       var m=L.marker([h.lat,h.lng],{icon:icon,title:h.name,riseOnHover:true}).addTo(map);
