@@ -4,14 +4,15 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Do Step Inn — 4 Häuser in Wien</title>
-<meta name="description" content="Do Step Inn — ein familiengeführter Wiener Betrieb mit vier Häusern: Home, Central, Meidling und Be Free. Schneller Überblick, einfache Buchung, viel Wiener Lokalkolorit." />
+<meta name="description" content="Do Step Inn — ein familiengeführter Wiener Betrieb mit vier Häusern: Home, Central, Living und Be Free. Überblick, interaktive Karte mit Routen und einfache Buchung." />
 <meta name="robots" content="noindex" />
 <meta name="theme-color" content="#17110a" />
 <link rel="stylesheet" href="/assets/css/fonts.css?v=6" />
-<link rel="stylesheet" href="/stepinn/style.css?v=3" />
+<link rel="stylesheet" href="/stepinn/style.css?v=4" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
 </head>
 <body>
-<div class="notice">Entwurf · Platzhalter für <b>Fotos, Karte &amp; Adressen</b> — bitte final befüllen. Seite ist noindex.</div>
+<div class="notice">Entwurf (noindex) · Alle vier Häuser mit echten Fotos &amp; Texten. Offen: Wien-Karte von Gerald &amp; finaler Buchungs-Schlüssel.</div>
 
 <header class="topbar">
   <div class="wrap">
@@ -20,6 +21,7 @@
       <a href="/stepinn/" aria-current="page">Start</a>
       <a href="/stepinn/haeuser">Unsere Häuser</a>
       <a href="/stepinn/historie">Historie</a>
+      <a href="#karte">Karte</a>
       <a class="btn btn--p" href="#buchen">Jetzt buchen</a>
     </nav>
   </div>
@@ -27,7 +29,7 @@
 
 <main>
   <section class="hero">
-    <div class="hero__bg" style="background-image:url(/assets/img/door-window.jpg)"></div>
+    <div class="hero__bg" style="background-image:url(/assets/img/haeuser/living/living-05.jpg)"></div>
     <div class="wrap">
       <p class="eyebrow" style="color:var(--amber)">Familienbetrieb · 2 Hostels &amp; 2 Hotels in Wien</p>
       <h1>Willkommen im Do Step Inn</h1>
@@ -49,48 +51,51 @@
       </div>
       <div class="houses">
         <a class="hcard reveal" href="/stepinn/haeuser#home">
-          <span class="tag t-home">seit 2005</span>
-          <h3>Do Step Inn — Home</h3>
-          <p>Gegenüber dem Westbahnhof: Zimmer für jedes Budget, Gästeküche, Gartenhof und Hausbar.</p>
-          <span class="go">Mehr erfahren →</span>
+          <div class="hcard__img"><span class="tag t-home">seit 2005</span><img src="/assets/img/haeuser/home/home-05.jpg" alt="Paar entspannt im Do Step Inn Home" loading="lazy" /></div>
+          <div class="hcard__b">
+            <h3>Do Step Inn — Home</h3>
+            <p>Gegenüber dem Westbahnhof: Zimmer für jedes Budget, Gästeküche, Gartenhof und Hausbar.</p>
+            <span class="go">Mehr erfahren →</span>
+          </div>
         </a>
         <a class="hcard reveal" href="/stepinn/haeuser#central">
-          <span class="tag t-central">seit 2017</span>
-          <h3>Do Step Inn — Central</h3>
-          <p>Modern &amp; komplett self-service, direkt am Hauptbahnhof: 24 h Self-Check-in, Privatzimmer &amp; Dorms.</p>
-          <span class="go">Mehr erfahren →</span>
+          <div class="hcard__img"><span class="tag t-central">seit 2017</span><img src="/assets/img/haeuser/central/central-02.jpg" alt="Gemeinschaftsraum im Do Step Inn Central" loading="lazy" /></div>
+          <div class="hcard__b">
+            <h3>Do Step Inn — Central</h3>
+            <p>Modern &amp; komplett self-service, direkt am Hauptbahnhof: 24 h Self-Check-in, Privatzimmer &amp; Dorms.</p>
+            <span class="go">Mehr erfahren →</span>
+          </div>
         </a>
         <a class="hcard reveal" href="/stepinn/haeuser#living">
-          <span class="tag t-meidling">seit 2024</span>
-          <h3>Do Step Inn — Living</h3>
-          <p>Für längere Aufenthalte: Apartment-Stil im ruhigen Meidling, mit Dachterrasse &amp; Restaurant.</p>
-          <span class="go">Mehr erfahren →</span>
+          <div class="hcard__img"><span class="tag t-meidling">seit 2024</span><img src="/assets/img/haeuser/living/living-03.jpg" alt="Gäste auf der Dachterrasse des Do Step Inn Living" loading="lazy" /></div>
+          <div class="hcard__b">
+            <h3>Do Step Inn — Living</h3>
+            <p>Für längere Aufenthalte: Apartment-Stil im ruhigen Meidling, mit Dachterrasse &amp; Restaurant.</p>
+            <span class="go">Mehr erfahren →</span>
+          </div>
         </a>
         <a class="hcard reveal" href="/stepinn/haeuser#befree">
-          <span class="tag t-befree">seit 2009</span>
-          <h3>Be Free Hostel</h3>
-          <p>Bunt, leistbar und gesellig nahe dem Westbahnhof — die smarte Basis, um Wien zu entdecken und Leute zu treffen.</p>
-          <span class="go">Mehr erfahren →</span>
+          <div class="hcard__img"><span class="tag t-befree">seit 2009</span><img src="/assets/img/haeuser/befree/befree-04.jpg" alt="Gäste beim Tischfußball im Be Free Hostel" loading="lazy" /></div>
+          <div class="hcard__b">
+            <h3>Be Free Hostel</h3>
+            <p>Bunt, leistbar und gesellig nahe dem Westbahnhof — die smarte Basis, um Wien zu entdecken und Leute zu treffen.</p>
+            <span class="go">Mehr erfahren →</span>
+          </div>
         </a>
       </div>
     </div>
   </section>
 
-  <section class="alt">
+  <section class="alt" id="karte">
     <div class="wrap">
       <div class="section-head reveal">
         <p class="eyebrow">Wien auf einen Blick</p>
         <h2>Unsere Häuser auf der Karte</h2>
-        <p class="lead">Alle vier Standorte liegen zentral und bestens angebunden. So findest du im Nu dein Haus.</p>
+        <p class="lead">Alle vier Standorte liegen zentral und bestens angebunden. Tippe auf einen Standort und starte direkt die Route per Navi.</p>
       </div>
-      <div class="mapbox reveal">
-        <p style="margin:0;color:var(--muted)">Hier kommt die gezeichnete Wien-Karte mit den Logos der vier Häuser hin. <span class="flag">Karte folgt von Gerald</span></p>
-        <div class="mappins">
-          <span class="pin"><b style="background:var(--amber)"></b> Home · 1150 Wien</span>
-          <span class="pin"><b style="background:var(--teal)"></b> Be Free · 1150 Wien</span>
-          <span class="pin"><b style="background:var(--mint-deep)"></b> Central · 1040 Wien</span>
-          <span class="pin"><b style="background:var(--wine)"></b> Living · 1120 Wien</span>
-        </div>
+      <div class="mapwrap reveal">
+        <div id="dsi-map" aria-label="Karte mit den vier Do-Step-Inn-Standorten in Wien"></div>
+        <div class="routelist" id="routelist"></div>
       </div>
     </div>
   </section>
@@ -99,7 +104,7 @@
     <div class="wrap" style="text-align:center">
       <p class="eyebrow" style="color:var(--amber)">Schnell &amp; einfach</p>
       <h2>Jetzt buchen</h2>
-      <p class="lead" style="margin:0 auto">Verfügbarkeit prüfen und mit allen Infos direkt reservieren — für das Haus deiner Wahl.</p>
+      <p class="lead center">Verfügbarkeit prüfen und mit allen Infos direkt reservieren — für das Haus deiner Wahl.</p>
       <div class="bookmount">
         <ibe-up ibe-key="78c820ab-21ac-4763-a6d6-767d2e845c89" language="de"></ibe-up>
       </div>
@@ -122,8 +127,8 @@
       <div>
         <h4>Unsere Häuser</h4>
         <ul>
-          <li><a href="https://dostepinncentral.at" target="_blank" rel="noopener">Do Step Inn — Central ↗</a></li>
           <li><a href="https://dostepinnhome.com" target="_blank" rel="noopener">Do Step Inn — Home ↗</a></li>
+          <li><a href="https://dostepinncentral.at" target="_blank" rel="noopener">Do Step Inn — Central ↗</a></li>
           <li><a href="https://dostepinn-living.at" target="_blank" rel="noopener">Do Step Inn — Living ↗</a></li>
           <li><a href="https://befree-hostel.com" target="_blank" rel="noopener">Be Free Hostel ↗</a></li>
         </ul>
@@ -134,6 +139,7 @@
           <li><a href="/stepinn/">Start</a></li>
           <li><a href="/stepinn/haeuser">Unsere Häuser</a></li>
           <li><a href="/stepinn/historie">Historie</a></li>
+          <li><a href="#karte">Karte</a></li>
           <li><a href="#buchen">Buchen</a></li>
         </ul>
       </div>
@@ -149,7 +155,49 @@
   var y=document.getElementById('yr');if(y)y.textContent=new Date().getFullYear();
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)e.target.classList.add('in');});},{threshold:.15,rootMargin:'0px 0px -6% 0px'});
   document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
+
+  var HOUSES=[
+    {key:'home',name:'Do Step Inn — Home',color:'#F4A81A',lat:48.1969,lng:16.3330,addr:'Felberstraße 20, 1150 Wien',sub:'gegenüber Westbahnhof',web:'https://dostepinnhome.com',route:'https://www.google.com/maps/dir/?api=1&destination=Felberstra%C3%9Fe+20%2C+1150+Wien'},
+    {key:'central',name:'Do Step Inn — Central',color:'#3E8C6E',lat:48.1861,lng:16.3752,addr:'Südtiroler Platz 3, 1040 Wien',sub:'am Hauptbahnhof',web:'https://dostepinncentral.at',route:'https://www.google.com/maps/dir/?api=1&destination=S%C3%BCdtiroler+Platz+3%2C+1040+Wien'},
+    {key:'living',name:'Do Step Inn — Living',color:'#9c3b34',lat:48.1773,lng:16.3340,addr:'Wurmbstraße 36, 1120 Wien',sub:'Meidling',web:'https://dostepinn-living.at',route:'https://www.google.com/maps/dir/?api=1&destination=Wurmbstra%C3%9Fe+36%2C+1120+Wien'},
+    {key:'befree',name:'Be Free Hostel',color:'#3f8ea3',lat:48.1951,lng:16.3290,addr:'Beingasse 13, 1150 Wien',sub:'nahe Westbahnhof',web:'https://befree-hostel.com',route:'https://www.google.com/maps/dir/?api=1&destination=Beingasse+13%2C+1150+Wien'}
+  ];
+
+  var rl=document.getElementById('routelist');
+  if(rl){
+    rl.innerHTML=HOUSES.map(function(h){
+      return '<div class="routecard" data-k="'+h.key+'">'+
+        '<div class="rh"><span class="dot" style="background:'+h.color+'"></span>'+h.name+'<small>'+h.sub+'</small></div>'+
+        '<address>'+h.addr+'</address>'+
+        '<div class="ra"><a class="btn btn--p" href="'+h.route+'" target="_blank" rel="noopener">Route planen →</a>'+
+        '<a class="btn btn--g" href="'+h.web+'" target="_blank" rel="noopener">Website ↗</a></div>'+
+      '</div>';
+    }).join('');
+  }
+
+  function initMap(){
+    if(typeof L==='undefined'||!document.getElementById('dsi-map'))return;
+    var map=L.map('dsi-map',{scrollWheelZoom:false});
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
+    var pts=[];
+    HOUSES.forEach(function(h){
+      var m=L.circleMarker([h.lat,h.lng],{radius:11,color:'#fff',weight:3,fillColor:h.color,fillOpacity:1}).addTo(map);
+      m.bindPopup('<div class="pop"><h4>'+h.name+'</h4><address>'+h.addr+' · '+h.sub+'</address>'+
+        '<div class="pa"><a href="'+h.route+'" target="_blank" rel="noopener">Route planen →</a>'+
+        '<a href="'+h.web+'" target="_blank" rel="noopener">Website ↗</a></div></div>');
+      h._m=m;pts.push([h.lat,h.lng]);
+    });
+    map.fitBounds(pts,{padding:[45,45]});
+    document.querySelectorAll('.routecard').forEach(function(c){
+      c.addEventListener('click',function(e){
+        if(e.target.closest('a'))return;
+        var h=HOUSES.filter(function(x){return x.key===c.getAttribute('data-k');})[0];
+        if(h&&h._m){map.setView([h.lat,h.lng],15);h._m.openPopup();}
+      });
+    });
+  }
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" onload="initMap()"></script>
 <link href="https://ibe.uphotel.agency/ibe.min.css" rel="stylesheet" />
 <script type="text/javascript" src="https://ibe.uphotel.agency/ibe.min.js"></script>
 </body>

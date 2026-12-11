@@ -61,12 +61,16 @@ section{padding:clamp(3rem,7vw,5.5rem) 0}
 
 /* house quick grid */
 .houses{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
-.hcard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:1.4rem;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:.5rem;transition:transform .2s,box-shadow .2s}
+.hcard{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
 .hcard:hover{transform:translateY(-4px);box-shadow:0 18px 40px -24px rgba(0,0,0,.35)}
-.hcard .tag{font-family:var(--mono);font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:#fff;align-self:flex-start;padding:.25rem .6rem;border-radius:100px}
-.hcard h3{font-size:1.25rem}
-.hcard p{color:var(--muted);font-size:.92rem;margin:0}
-.hcard .go{margin-top:auto;font-weight:600;color:var(--amber-deep);font-size:.9rem}
+.hcard__img{position:relative;aspect-ratio:4/3;overflow:hidden}
+.hcard__img img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.hcard:hover .hcard__img img{transform:scale(1.06)}
+.hcard .tag{position:absolute;top:.7rem;left:.7rem;font-family:var(--mono);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:#fff;padding:.28rem .62rem;border-radius:100px;box-shadow:0 4px 14px -6px rgba(0,0,0,.6)}
+.hcard__b{padding:1.1rem 1.25rem 1.3rem;display:flex;flex-direction:column;gap:.45rem;flex:1}
+.hcard h3{font-size:1.2rem}
+.hcard p{color:var(--muted);font-size:.9rem;margin:0}
+.hcard .go{margin-top:auto;padding-top:.5rem;font-weight:600;color:var(--amber-deep);font-size:.88rem}
 .t-home{background:var(--amber)}.t-central{background:var(--mint-deep)}.t-meidling{background:var(--wine)}.t-befree{background:var(--teal)}
 @media(max-width:860px){.houses{grid-template-columns:1fr 1fr}}
 @media(max-width:460px){.houses{grid-template-columns:1fr}}
@@ -98,12 +102,13 @@ section{padding:clamp(3rem,7vw,5.5rem) 0}
 /* big house blocks (Häuser page) */
 .house{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.5rem,4vw,3rem);align-items:center;margin:0 0 clamp(2.5rem,6vw,4rem)}
 .house:nth-child(even) .house__media{order:2}
+.house--flip .house__media{order:2}
 .house__name{display:flex;align-items:center;gap:.7rem;margin-bottom:.6rem}
 .house__name .dot{width:12px;height:12px;border-radius:50%}
 .house__since{font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;color:var(--faint)}
 .chips{list-style:none;display:flex;flex-wrap:wrap;gap:.4rem;padding:0;margin:1rem 0 1.4rem}
 .chips li{font-family:var(--mono);font-size:.7rem;border:1px solid var(--line);border-radius:100px;padding:.3rem .7rem;color:var(--muted)}
-@media(max-width:780px){.house{grid-template-columns:1fr}.house:nth-child(even) .house__media{order:0}}
+@media(max-width:780px){.house{grid-template-columns:1fr}.house:nth-child(even) .house__media{order:0}.house--flip .house__media{order:0}}
 .house__media img{width:100%;aspect-ratio:4/3;object-fit:cover;height:auto;border-radius:20px;display:block}
 .findcard img{width:100%;aspect-ratio:16/9;object-fit:cover;height:auto;display:block}
 
@@ -152,3 +157,32 @@ section{padding:clamp(3rem,7vw,5.5rem) 0}
 .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s,transform .7s}
 .reveal.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}}
+.center{text-align:center;margin-left:auto;margin-right:auto}
+
+/* interactive map */
+.mapwrap{display:grid;grid-template-columns:1.55fr 1fr;gap:1.4rem;align-items:stretch}
+#dsi-map{height:480px;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:#e9e2d4;z-index:0}
+.leaflet-container{font-family:var(--sans)}
+.leaflet-popup-content{margin:.8rem 1rem}
+.pop h4{font-family:var(--display);font-size:1.05rem;margin:0 0 .2rem}
+.pop address{font-style:normal;color:var(--muted);font-size:.85rem;display:block;margin-bottom:.5rem}
+.pop a{display:inline-block;font-weight:600;font-size:.82rem;text-decoration:none;color:var(--amber-deep)}
+.pop .pa{display:flex;gap:.7rem}
+.routelist{display:flex;flex-direction:column;gap:.7rem;max-height:480px;overflow:auto;padding-right:.2rem}
+.routecard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:.9rem 1.05rem;display:flex;flex-direction:column;gap:.25rem;transition:box-shadow .2s,transform .2s;cursor:pointer}
+.routecard:hover{box-shadow:0 14px 30px -20px rgba(0,0,0,.4);transform:translateY(-2px)}
+.routecard .rh{display:flex;align-items:center;gap:.55rem;font-weight:600}
+.routecard .rh .dot{width:11px;height:11px;border-radius:50%;flex:none}
+.routecard .rh small{margin-left:auto;font-family:var(--mono);font-size:.6rem;letter-spacing:.08em;color:var(--faint);text-transform:uppercase}
+.routecard address{font-style:normal;color:var(--muted);font-size:.85rem}
+.routecard .ra{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.45rem}
+.routecard .ra .btn{padding:.42rem .85rem;font-size:.8rem}
+@media(max-width:860px){.mapwrap{grid-template-columns:1fr}#dsi-map{height:360px}.routelist{max-height:none;overflow:visible}}
+
+/* house feature + photo strips (Häuser page) */
+.housewrap{margin:0 0 clamp(2.6rem,6vw,4.2rem)}
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,30%);gap:.8rem;overflow-x:auto;padding:.2rem .2rem 1rem;margin-top:1.2rem;scroll-snap-type:x proximity;scrollbar-width:thin}
+.strip img{width:100%;aspect-ratio:4/3;object-fit:cover;height:auto;border-radius:14px;scroll-snap-align:start}
+.strip__hint{font-family:var(--mono);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:.2rem 0 0}
+@media(max-width:620px){.strip{grid-auto-columns:minmax(72%,72%)}}
+.house__links{display:flex;flex-wrap:wrap;gap:.6rem}

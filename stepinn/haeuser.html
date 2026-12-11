@@ -4,11 +4,12 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Unsere Häuser — Do Step Inn</title>
-<meta name="description" content="Do Step Inn Home, Central, Meidling und Be Free — vier Häuser mit eigenem Charakter in Wien. Mit Adressen und Routenplanung." />
+<meta name="description" content="Do Step Inn Home, Central, Living und Be Free — vier Häuser mit eigenem Charakter in Wien. Mit Fotos, Adressen und interaktiver Karte zur Routenplanung." />
 <meta name="robots" content="noindex" />
 <meta name="theme-color" content="#17110a" />
 <link rel="stylesheet" href="/assets/css/fonts.css?v=6" />
-<link rel="stylesheet" href="/stepinn/style.css?v=3" />
+<link rel="stylesheet" href="/stepinn/style.css?v=4" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
 </head>
 <body>
 <div class="notice">Entwurf (noindex) · Alle vier Häuser mit echten Fotos &amp; Texten. Offen: Central-Außenansicht, Wien-Karte &amp; finaler Buchungs-Schlüssel.</div>
@@ -20,6 +21,7 @@
       <a href="/stepinn/">Start</a>
       <a href="/stepinn/haeuser" aria-current="page">Unsere Häuser</a>
       <a href="/stepinn/historie">Historie</a>
+      <a href="#karte">Karte</a>
       <a class="btn btn--p" href="/stepinn/#buchen">Jetzt buchen</a>
     </nav>
   </div>
@@ -35,103 +37,138 @@
       </div>
 
       <!-- HOME -->
-      <article class="house reveal" id="home">
-        <div class="house__media">
-          <img src="/assets/img/haeuser/home/home-05.jpg" alt="Gemütlicher Abend im Do Step Inn Home" loading="lazy" width="1600" height="1066" />
+      <div class="housewrap reveal" id="home">
+        <article class="house">
+          <div class="house__media">
+            <img src="/assets/img/haeuser/home/home-05.jpg" alt="Paar entspannt bei einem Glas Wein im Do Step Inn Home" loading="lazy" width="1600" height="1066" />
+          </div>
+          <div>
+            <div class="house__name"><span class="dot" style="background:var(--amber)"></span><h3>Do Step Inn — Home</h3></div>
+            <span class="house__since">seit 2005 · Felberstraße 20, 1150 Wien · gegenüber Westbahnhof</span>
+            <p style="margin-top:.8rem">Deine ruhige Homebase in Wien — ein warmer Ort zum Ankommen, direkt gegenüber dem Westbahnhof und nur einen Block von der Mariahilfer Straße. Zimmer für jedes Budget, von privaten Einzelzimmern bis zu hellen Dorms, dazu eine Gästeküche, ein Gartenhof und eine kleine Hausbar. Self-Check-in — und die ganze Stadt vor der Tür.</p>
+            <ul class="chips"><li>Privatzimmer &amp; Dorms</li><li>Gegenüber Westbahnhof</li><li>Self-Check-in</li></ul>
+            <div class="house__links">
+              <a class="btn btn--g" href="https://dostepinnhome.com" target="_blank" rel="noopener">Zur Website ↗</a>
+              <a class="btn btn--p" href="https://www.google.com/maps/dir/?api=1&destination=Felberstra%C3%9Fe+20%2C+1150+Wien" target="_blank" rel="noopener">Route planen →</a>
+            </div>
+          </div>
+        </article>
+        <div class="strip">
+          <img src="/assets/img/haeuser/home/home-03.jpg" alt="Gast kommt mit Koffer im Zimmer an" loading="lazy" />
+          <img src="/assets/img/haeuser/home/home-08.jpg" alt="Paar sitzt am Fenster und plaudert" loading="lazy" />
+          <img src="/assets/img/haeuser/home/home-06.jpg" alt="Gästin im Stockbett" loading="lazy" />
+          <img src="/assets/img/haeuser/home/home-09.jpg" alt="Gäste am Self-Check-in der Zimmertür" loading="lazy" />
+          <img src="/assets/img/haeuser/home/home-04.jpg" alt="Gäste im Zimmer" loading="lazy" />
+          <img src="/assets/img/haeuser/home/home-02.jpg" alt="Frühstücksbuffet im Do Step Inn Home" loading="lazy" />
+          <img src="/assets/img/haeuser/home/home-01.jpg" alt="Außenansicht Do Step Inn Home, Felberstraße 20" loading="lazy" />
+          <img src="/assets/img/haeuser/home/home-10.jpg" alt="Ein Glas Wein in der Hausbar" loading="lazy" />
+          <img src="/assets/img/haeuser/home/home-11.jpg" alt="Original Wiener Kaffee" loading="lazy" />
         </div>
-        <div>
-          <div class="house__name"><span class="dot" style="background:var(--amber)"></span><h3>Do Step Inn — Home</h3></div>
-          <span class="house__since">seit 2005 · Felberstraße 20, 1150 Wien · gegenüber Westbahnhof</span>
-          <p style="margin-top:.8rem">Deine ruhige Homebase in Wien — ein warmer Ort zum Ankommen, direkt gegenüber dem Westbahnhof und nur einen Block von der Mariahilfer Straße. Zimmer für jedes Budget, von privaten Einzelzimmern bis zu hellen Dorms, dazu eine Gästeküche, ein Gartenhof und eine kleine Hausbar. Self-Check-in — und die ganze Stadt vor der Tür.</p>
-          <ul class="chips"><li>Privatzimmer &amp; Dorms</li><li>Gegenüber Westbahnhof</li><li>Self-Check-in</li></ul>
-          <a class="btn btn--g" href="https://dostepinnhome.com" target="_blank" rel="noopener">Zur Website ↗</a>
-        </div>
-      </article>
+        <p class="strip__hint">Mehr Fotos · wischen →</p>
+      </div>
 
       <!-- CENTRAL -->
-      <article class="house reveal" id="central">
-        <div class="house__media">
-          <img src="/assets/img/haeuser/central/central-01.jpg" alt="Heller Gemeinschaftsraum im Do Step Inn Central mit Blick auf einen Wiener Park" loading="lazy" width="1600" height="1200" />
+      <div class="housewrap reveal" id="central">
+        <article class="house house--flip">
+          <div class="house__media">
+            <img src="/assets/img/haeuser/central/central-01.jpg" alt="Heller Gemeinschaftsraum im Do Step Inn Central mit Blick auf einen Wiener Park" loading="lazy" width="1600" height="1200" />
+          </div>
+          <div>
+            <div class="house__name"><span class="dot" style="background:var(--mint-deep)"></span><h3>Do Step Inn — Central</h3></div>
+            <span class="house__since">seit 2017 · Südtiroler Platz 3, 1040 Wien · am Hauptbahnhof</span>
+            <p style="margin-top:.8rem">Modern, smart und komplett self-service — direkt am Wiener Hauptbahnhof. Checke rund um die Uhr selbst ein, bist mit der Flughafenbahn in Minuten am Airport und mit allen Öffis im Nu in der ganzen Stadt. Private Zimmer und Dorms mit allem, was du brauchst, und nichts, was du nicht brauchst — und dank unserer selbst gebauten, verschließbaren Betten hat jede:r den eigenen, sicheren Bereich. Ideal für City-Trips und kurze Stopps.</p>
+            <ul class="chips"><li>24 h Self-Check-in</li><li>Am Hauptbahnhof</li><li>Privatzimmer &amp; Dorms</li></ul>
+            <div class="house__links">
+              <a class="btn btn--g" href="https://dostepinncentral.at" target="_blank" rel="noopener">Zur Website ↗</a>
+              <a class="btn btn--p" href="https://www.google.com/maps/dir/?api=1&destination=S%C3%BCdtiroler+Platz+3%2C+1040+Wien" target="_blank" rel="noopener">Route planen →</a>
+            </div>
+          </div>
+        </article>
+        <div class="strip">
+          <img src="/assets/img/haeuser/central/central-02.jpg" alt="Gemeinschaftsraum mit Bar im Do Step Inn Central" loading="lazy" />
+          <img src="/assets/img/haeuser/central/central-05.jpg" alt="Gästeküche im Do Step Inn Central" loading="lazy" />
+          <img src="/assets/img/haeuser/central/central-06.jpg" alt="Eingang mit Do-Step-Inn-Fußmatte" loading="lazy" />
+          <img src="/assets/img/haeuser/central/central-07.jpg" alt="Mehrsprachige Willkommenswand" loading="lazy" />
+          <img src="/assets/img/haeuser/central/central-04.jpg" alt="Marmortreppe im Haus" loading="lazy" />
+          <img src="/assets/img/haeuser/central/central-08.jpg" alt="Modernes Gemeinschaftsbad" loading="lazy" />
+          <img src="/assets/img/haeuser/central/central-03.jpg" alt="Treppenaufgang mit Gepäckraum" loading="lazy" />
         </div>
-        <div>
-          <div class="house__name"><span class="dot" style="background:var(--mint-deep)"></span><h3>Do Step Inn — Central</h3></div>
-          <span class="house__since">seit 2017 · Südtiroler Platz 3, 1040 Wien · am Hauptbahnhof</span>
-          <p style="margin-top:.8rem">Modern, smart und komplett self-service — direkt am Wiener Hauptbahnhof. Checke rund um die Uhr selbst ein, bist mit der Flughafenbahn in Minuten am Airport und mit allen Öffis im Nu in der ganzen Stadt. Private Zimmer und Dorms mit allem, was du brauchst, und nichts, was du nicht brauchst — und dank unserer selbst gebauten, verschließbaren Betten hat jede:r den eigenen, sicheren Bereich. Ideal für City-Trips und kurze Stopps.</p>
-          <ul class="chips"><li>24 h Self-Check-in</li><li>Am Hauptbahnhof</li><li>Privatzimmer &amp; Dorms</li></ul>
-          <a class="btn btn--g" href="https://dostepinncentral.at" target="_blank" rel="noopener">Zur Website ↗</a>
-        </div>
-      </article>
+        <p class="strip__hint">Mehr Fotos · wischen →</p>
+      </div>
 
       <!-- LIVING -->
-      <article class="house reveal" id="living">
-        <div class="house__media">
-          <img src="/assets/img/haeuser/living/living-05.jpg" alt="Gäste auf der Dachterrasse des Do Step Inn Living mit Blick über Wien" loading="lazy" width="1600" height="1066" />
+      <div class="housewrap reveal" id="living">
+        <article class="house">
+          <div class="house__media">
+            <img src="/assets/img/haeuser/living/living-05.jpg" alt="Gäste auf der Dachterrasse des Do Step Inn Living mit Blick über Wien" loading="lazy" width="1600" height="1066" />
+          </div>
+          <div>
+            <div class="house__name"><span class="dot" style="background:var(--wine)"></span><h3>Do Step Inn — Living</h3></div>
+            <span class="house__since">seit 2024 · Wurmbstraße 36, 1120 Wien · Meidling</span>
+            <p style="margin-top:.8rem">Für längere Aufenthalte gemacht — komfortables Wohnen im Apartment-Stil im ruhigen, grünen Meidling. Richte dich für Wochen oder Monate in deinem eigenen Bereich ein, bestens angebunden an Zentrum und Bahnhof. Die entspannte Wahl für Projektarbeiter:innen, Studierende und alle, die sich für eine Weile in Wien zuhause fühlen wollen — mit Dachterrasse, hauseigenem Restaurant und Solaranlage am Dach.</p>
+            <ul class="chips"><li>Für Langzeit</li><li>Apartment-Stil</li><li>Ruhiges Meidling</li></ul>
+            <div class="house__links">
+              <a class="btn btn--g" href="https://dostepinn-living.at" target="_blank" rel="noopener">Zur Website ↗</a>
+              <a class="btn btn--p" href="https://www.google.com/maps/dir/?api=1&destination=Wurmbstra%C3%9Fe+36%2C+1120+Wien" target="_blank" rel="noopener">Route planen →</a>
+            </div>
+          </div>
+        </article>
+        <div class="strip">
+          <img src="/assets/img/haeuser/living/living-03.jpg" alt="Paar stößt auf der Dachterrasse an" loading="lazy" />
+          <img src="/assets/img/haeuser/living/living-04.jpg" alt="Paar entspannt im Apartment" loading="lazy" />
+          <img src="/assets/img/haeuser/living/living-06.jpg" alt="Gäste auf der Dachterrasse" loading="lazy" />
+          <img src="/assets/img/haeuser/living/living-07.jpg" alt="Gästin genießt den Ausblick" loading="lazy" />
+          <img src="/assets/img/haeuser/living/living-08.jpg" alt="Gästin an der Bar" loading="lazy" />
+          <img src="/assets/img/haeuser/living/living-02.jpg" alt="Gast arbeitet im Zimmer" loading="lazy" />
+          <img src="/assets/img/haeuser/living/living-01.jpg" alt="Helles Twin-Zimmer" loading="lazy" />
+          <img src="/assets/img/haeuser/living/living-09.jpg" alt="Frühstück im Do Step Inn Living" loading="lazy" />
+          <img src="/assets/img/haeuser/living/living-12.jpg" alt="Frühstücksbuffet" loading="lazy" />
+          <img src="/assets/img/haeuser/living/living-10.jpg" alt="Self-Check-in an der Zimmertür" loading="lazy" />
+          <img src="/assets/img/haeuser/living/living-11.jpg" alt="Außenansicht Do Step Inn Living" loading="lazy" />
         </div>
-        <div>
-          <div class="house__name"><span class="dot" style="background:var(--wine)"></span><h3>Do Step Inn — Living</h3></div>
-          <span class="house__since">seit 2024 · Wurmbstraße 36, 1120 Wien · Meidling</span>
-          <p style="margin-top:.8rem">Für längere Aufenthalte gemacht — komfortables Wohnen im Apartment-Stil im ruhigen, grünen Meidling. Richte dich für Wochen oder Monate in deinem eigenen Bereich ein, bestens angebunden an Zentrum und Bahnhof. Die entspannte Wahl für Projektarbeiter:innen, Studierende und alle, die sich für eine Weile in Wien zuhause fühlen wollen — mit Dachterrasse, hauseigenem Restaurant und Solaranlage am Dach.</p>
-          <ul class="chips"><li>Für Langzeit</li><li>Apartment-Stil</li><li>Ruhiges Meidling</li></ul>
-          <a class="btn btn--g" href="https://dostepinn-living.at" target="_blank" rel="noopener">Zur Website ↗</a>
-        </div>
-      </article>
+        <p class="strip__hint">Mehr Fotos · wischen →</p>
+      </div>
 
       <!-- BE FREE -->
-      <article class="house reveal" id="befree">
-        <div class="house__media">
-          <img src="/assets/img/haeuser/befree/befree-01.jpg" alt="Geselliger Gewölbe-Gemeinschaftsraum im Be Free Hostel" loading="lazy" width="1600" height="900" />
+      <div class="housewrap reveal" id="befree">
+        <article class="house house--flip">
+          <div class="house__media">
+            <img src="/assets/img/haeuser/befree/befree-07.jpg" alt="Freunde verbringen Zeit zusammen im Be Free Hostel" loading="lazy" width="1600" height="900" />
+          </div>
+          <div>
+            <div class="house__name"><span class="dot" style="background:var(--teal)"></span><h3>Be Free Hostel</h3></div>
+            <span class="house__since">seit 2009 · Beingasse 13, 1150 Wien · nahe Westbahnhof</span>
+            <p style="margin-top:.8rem">Das Be Free Hostel Wien ist eine bunte, leistbare Bleibe nahe dem Westbahnhof — entspannt, flexibel und mitten in der Stadt. Mit unkompliziertem Self-Check-in, zentraler Lage und lebendiger Atmosphäre ist es die perfekte Basis, um Wien auf deine Art zu entdecken und dabei Leute aus aller Welt zu treffen.</p>
+            <ul class="chips"><li>Dorms &amp; Privatzimmer</li><li>Nahe Westbahnhof</li><li>Self-Check-in</li></ul>
+            <div class="house__links">
+              <a class="btn btn--g" href="https://befree-hostel.com" target="_blank" rel="noopener">Zur Website ↗</a>
+              <a class="btn btn--p" href="https://www.google.com/maps/dir/?api=1&destination=Beingasse+13%2C+1150+Wien" target="_blank" rel="noopener">Route planen →</a>
+            </div>
+          </div>
+        </article>
+        <div class="strip">
+          <img src="/assets/img/haeuser/befree/befree-02.jpg" alt="Gästin kocht lachend in der Küche" loading="lazy" />
+          <img src="/assets/img/haeuser/befree/befree-04.jpg" alt="Gästin jubelt beim Tischfußball" loading="lazy" />
+          <img src="/assets/img/haeuser/befree/befree-06.jpg" alt="Gäste stoßen im Zimmer an" loading="lazy" />
+          <img src="/assets/img/haeuser/befree/befree-03.jpg" alt="Gäste entspannen im Dorm" loading="lazy" />
+          <img src="/assets/img/haeuser/befree/befree-01.jpg" alt="Gewölbe-Gemeinschaftsraum im Be Free Hostel" loading="lazy" />
+          <img src="/assets/img/haeuser/befree/befree-05.jpg" alt="Self-Check-in per QR-Code" loading="lazy" />
         </div>
-        <div>
-          <div class="house__name"><span class="dot" style="background:var(--teal)"></span><h3>Be Free Hostel</h3></div>
-          <span class="house__since">seit 2009 · Beingasse 13, 1150 Wien · nahe Westbahnhof</span>
-          <p style="margin-top:.8rem">Das Be Free Hostel Wien ist eine bunte, leistbare Bleibe nahe dem Westbahnhof — entspannt, flexibel und mitten in der Stadt. Mit unkompliziertem Self-Check-in, zentraler Lage und lebendiger Atmosphäre ist es die perfekte Basis, um Wien auf deine Art zu entdecken und dabei Leute aus aller Welt zu treffen.</p>
-          <ul class="chips"><li>Dorms &amp; Privatzimmer</li><li>Nahe Westbahnhof</li><li>Self-Check-in</li></ul>
-          <a class="btn btn--g" href="https://befree-hostel.com" target="_blank" rel="noopener">Zur Website ↗</a>
-        </div>
-      </article>
+        <p class="strip__hint">Mehr Fotos · wischen →</p>
+      </div>
     </div>
   </section>
 
-  <section class="alt">
+  <section class="alt" id="karte">
     <div class="wrap">
       <div class="section-head reveal">
         <p class="eyebrow">Anreise</p>
         <h2>… und so findest du dein Haus.</h2>
-        <p class="lead">Außenansicht, Adresse und direkte Routenplanung per Navi — für jedes Haus.</p>
+        <p class="lead">Alle vier Standorte auf einen Blick. Tippe auf ein Haus und starte direkt die Route per Navi.</p>
       </div>
-      <div class="find">
-        <div class="findcard reveal">
-          <img src="/assets/img/haeuser/home/home-01.jpg" alt="Außenansicht Do Step Inn Home, Felberstraße 20" loading="lazy" width="1600" height="1066" />
-          <div class="findcard__b">
-            <h3>Home</h3>
-            <address>Felberstraße 20<br/>1150 Wien · gegenüber Westbahnhof</address>
-            <a class="btn btn--p" href="https://www.google.com/maps/dir/?api=1&destination=Felberstra%C3%9Fe+20%2C+1150+Wien" target="_blank" rel="noopener">Route planen →</a>
-          </div>
-        </div>
-        <div class="findcard reveal">
-          <img src="/assets/img/haeuser/central/central-06.jpg" alt="Eingang des Do Step Inn Central mit Willkommens-Fußmatte" loading="lazy" width="1600" height="1200" />
-          <div class="findcard__b">
-            <h3>Central</h3>
-            <address>Südtiroler Platz 3<br/>1040 Wien</address>
-            <a class="btn btn--p" href="https://www.google.com/maps/dir/?api=1&destination=S%C3%BCdtiroler+Platz+3%2C+1040+Wien" target="_blank" rel="noopener">Route planen →</a>
-          </div>
-        </div>
-        <div class="findcard reveal">
-          <img src="/assets/img/haeuser/living/living-11.jpg" alt="Außenansicht Do Step Inn Living, Wurmbstraße 36" loading="lazy" width="1066" height="1600" />
-          <div class="findcard__b">
-            <h3>Living</h3>
-            <address>Wurmbstraße 36<br/>1120 Wien · Meidling</address>
-            <a class="btn btn--p" href="https://www.google.com/maps/dir/?api=1&destination=Wurmbstra%C3%9Fe+36%2C+1120+Wien" target="_blank" rel="noopener">Route planen →</a>
-          </div>
-        </div>
-        <div class="findcard reveal">
-          <img src="/assets/img/haeuser/befree/befree-06.jpg" alt="Zimmer im Be Free Hostel" loading="lazy" width="1600" height="1068" />
-          <div class="findcard__b">
-            <h3>Be Free</h3>
-            <address>Beingasse 13<br/>1150 Wien · nahe Westbahnhof</address>
-            <a class="btn btn--p" href="https://www.google.com/maps/dir/?api=1&destination=Beingasse+13%2C+1150+Wien" target="_blank" rel="noopener">Route planen →</a>
-          </div>
-        </div>
+      <div class="mapwrap reveal">
+        <div id="dsi-map" aria-label="Karte mit den vier Do-Step-Inn-Standorten in Wien"></div>
+        <div class="routelist" id="routelist"></div>
       </div>
     </div>
   </section>
@@ -140,7 +177,7 @@
     <div class="wrap" style="text-align:center">
       <p class="eyebrow" style="color:var(--amber)">Schnell &amp; einfach</p>
       <h2>Jetzt buchen</h2>
-      <p class="lead" style="margin:0 auto">Verfügbarkeit prüfen und direkt reservieren — für das Haus deiner Wahl.</p>
+      <p class="lead center">Verfügbarkeit prüfen und direkt reservieren — für das Haus deiner Wahl.</p>
       <div class="bookmount">
         <ibe-up ibe-key="78c820ab-21ac-4763-a6d6-767d2e845c89" language="de"></ibe-up>
       </div>
@@ -159,8 +196,8 @@
       <div>
         <h4>Unsere Häuser</h4>
         <ul>
-          <li><a href="https://dostepinncentral.at" target="_blank" rel="noopener">Do Step Inn — Central ↗</a></li>
           <li><a href="https://dostepinnhome.com" target="_blank" rel="noopener">Do Step Inn — Home ↗</a></li>
+          <li><a href="https://dostepinncentral.at" target="_blank" rel="noopener">Do Step Inn — Central ↗</a></li>
           <li><a href="https://dostepinn-living.at" target="_blank" rel="noopener">Do Step Inn — Living ↗</a></li>
           <li><a href="https://befree-hostel.com" target="_blank" rel="noopener">Be Free Hostel ↗</a></li>
         </ul>
@@ -186,7 +223,47 @@
   var y=document.getElementById('yr');if(y)y.textContent=new Date().getFullYear();
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)e.target.classList.add('in');});},{threshold:.12,rootMargin:'0px 0px -6% 0px'});
   document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
+
+  var HOUSES=[
+    {key:'home',name:'Do Step Inn — Home',color:'#F4A81A',lat:48.1969,lng:16.3330,addr:'Felberstraße 20, 1150 Wien',sub:'gegenüber Westbahnhof',web:'https://dostepinnhome.com',route:'https://www.google.com/maps/dir/?api=1&destination=Felberstra%C3%9Fe+20%2C+1150+Wien'},
+    {key:'central',name:'Do Step Inn — Central',color:'#3E8C6E',lat:48.1861,lng:16.3752,addr:'Südtiroler Platz 3, 1040 Wien',sub:'am Hauptbahnhof',web:'https://dostepinncentral.at',route:'https://www.google.com/maps/dir/?api=1&destination=S%C3%BCdtiroler+Platz+3%2C+1040+Wien'},
+    {key:'living',name:'Do Step Inn — Living',color:'#9c3b34',lat:48.1773,lng:16.3340,addr:'Wurmbstraße 36, 1120 Wien',sub:'Meidling',web:'https://dostepinn-living.at',route:'https://www.google.com/maps/dir/?api=1&destination=Wurmbstra%C3%9Fe+36%2C+1120+Wien'},
+    {key:'befree',name:'Be Free Hostel',color:'#3f8ea3',lat:48.1951,lng:16.3290,addr:'Beingasse 13, 1150 Wien',sub:'nahe Westbahnhof',web:'https://befree-hostel.com',route:'https://www.google.com/maps/dir/?api=1&destination=Beingasse+13%2C+1150+Wien'}
+  ];
+  var rl=document.getElementById('routelist');
+  if(rl){
+    rl.innerHTML=HOUSES.map(function(h){
+      return '<div class="routecard" data-k="'+h.key+'">'+
+        '<div class="rh"><span class="dot" style="background:'+h.color+'"></span>'+h.name+'<small>'+h.sub+'</small></div>'+
+        '<address>'+h.addr+'</address>'+
+        '<div class="ra"><a class="btn btn--p" href="'+h.route+'" target="_blank" rel="noopener">Route planen →</a>'+
+        '<a class="btn btn--g" href="'+h.web+'" target="_blank" rel="noopener">Website ↗</a></div>'+
+      '</div>';
+    }).join('');
+  }
+  function initMap(){
+    if(typeof L==='undefined'||!document.getElementById('dsi-map'))return;
+    var map=L.map('dsi-map',{scrollWheelZoom:false});
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
+    var pts=[];
+    HOUSES.forEach(function(h){
+      var m=L.circleMarker([h.lat,h.lng],{radius:11,color:'#fff',weight:3,fillColor:h.color,fillOpacity:1}).addTo(map);
+      m.bindPopup('<div class="pop"><h4>'+h.name+'</h4><address>'+h.addr+' · '+h.sub+'</address>'+
+        '<div class="pa"><a href="'+h.route+'" target="_blank" rel="noopener">Route planen →</a>'+
+        '<a href="'+h.web+'" target="_blank" rel="noopener">Website ↗</a></div></div>');
+      h._m=m;pts.push([h.lat,h.lng]);
+    });
+    map.fitBounds(pts,{padding:[45,45]});
+    document.querySelectorAll('.routecard').forEach(function(c){
+      c.addEventListener('click',function(e){
+        if(e.target.closest('a'))return;
+        var h=HOUSES.filter(function(x){return x.key===c.getAttribute('data-k');})[0];
+        if(h&&h._m){map.setView([h.lat,h.lng],15);h._m.openPopup();}
+      });
+    });
+  }
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" onload="initMap()"></script>
 <link href="https://ibe.uphotel.agency/ibe.min.css" rel="stylesheet" />
 <script type="text/javascript" src="https://ibe.uphotel.agency/ibe.min.js"></script>
 </body>
