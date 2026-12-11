@@ -104,8 +104,8 @@ section{padding:clamp(3rem,7vw,5.5rem) 0}
 .chips{list-style:none;display:flex;flex-wrap:wrap;gap:.4rem;padding:0;margin:1rem 0 1.4rem}
 .chips li{font-family:var(--mono);font-size:.7rem;border:1px solid var(--line);border-radius:100px;padding:.3rem .7rem;color:var(--muted)}
 @media(max-width:780px){.house{grid-template-columns:1fr}.house:nth-child(even) .house__media{order:0}}
-.house__media img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:20px;display:block}
-.findcard img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.house__media img{width:100%;aspect-ratio:4/3;object-fit:cover;height:auto;border-radius:20px;display:block}
+.findcard img{width:100%;aspect-ratio:16/9;object-fit:cover;height:auto;display:block}
 
 /* find your house */
 .find{display:grid;grid-template-columns:repeat(2,1fr);gap:1.2rem}
@@ -122,6 +122,14 @@ section{padding:clamp(3rem,7vw,5.5rem) 0}
 .prose h3{margin-top:2rem;font-size:1.3rem}
 .prose p{color:#3a2f24}
 .famrow{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:1.6rem 0}
+.famrow figure{margin:0}
+.famrow img{width:100%;aspect-ratio:1/1;object-fit:cover;height:auto;border-radius:20px;display:block}
+.famrow figcaption{margin-top:.55rem;text-align:center;font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin:1.6rem 0}
+.gallery figure{margin:0}
+.gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;height:auto;border-radius:16px;display:block}
+.gallery figcaption{margin-top:.5rem;font-family:var(--mono);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+@media(max-width:720px){.gallery{grid-template-columns:repeat(2,1fr)}}
 .resp{counter-reset:r}
 .resp .item{border-top:1px solid var(--line);padding:1.6rem 0}
 .resp .item h3::before{counter-increment:r;content:counter(r) " · ";color:var(--amber-deep);font-family:var(--mono);font-size:.9rem}
