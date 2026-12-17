@@ -1,0 +1,272 @@
+#!/usr/bin/env python3
+"""Turn the built Step Inn pages into copy-paste HTML for WordPress (Elementor "HTML" widget).
+
+Each page becomes one self-contained snippet: markup, CSS, JavaScript, the translations that page
+needs, and subsetted fonts as data URIs (the privacy policy says fonts are self-hosted, so nothing is
+loaded from a font CDN). Photos and logos go into a ZIP for the WordPress media library; the snippets
+point at them under MEDIA_BASE.
+
+All CSS selectors are re-rooted under #dsi so the WordPress theme and Elementor's kit styles cannot
+override them, and the Elementor wrappers around the widget are stretched to full width.
+
+Usage:  python3 tools/stepinn/build.py && python3 tools/stepinn/build_wordpress.py [--media /wp-content/uploads/2026/12/] [--out wordpress]
+"""
+import argparse, base64, html, io, json, os, re, subprocess, sys, tempfile, zipfile
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+SITE = os.path.join(ROOT, 'stepinn')
+
+PAGES = [  # (built page, output file, WordPress slug, German page name for the header comment)
+    ('index', '1-startseite.html', '', 'Startseite'),
+    ('haeuser', '2-unsere-haeuser.html', 'haeuser', 'Unsere Häuser'),
+    ('historie', '3-historie.html', 'historie', 'Historie'),
+    ('impressum', '4-impressum.html', 'impressum', 'Impressum'),
+    ('datenschutz', '5-datenschutz.html', 'datenschutz', 'Datenschutz'),
+    ('agb', '6-agb.html', 'agb', 'AGB'),
+]
+SLUG = {p: s for p, _, s, _ in PAGES}
+JS_KEYS = ['x.home.sub', 'x.central.sub', 'x.living.sub', 'x.befree.sub', 'c.route', 'c.web']
+
+# Elementor puts the widget inside boxed, padded containers; open them up to the full width
+# and drop transforms, which would break the fixed header and the sticky house cards.
+ELEMENTOR_FIX = (
+    ':is(.e-con,.e-con-inner,.elementor-section,.elementor-container,.elementor-column,.elementor-widget-wrap,'
+    '.elementor-widget,.elementor-widget-container):has(#dsi){max-width:none!important;width:100%!important;'
+    'padding:0!important;margin:0!important;gap:0!important;overflow:visible!important;transform:none!important;'
+    'filter:none!important;animation:none!important;--content-width:100%;--padding-top:0px;--padding-right:0px;'
+    '--padding-bottom:0px;--padding-left:0px;--gap:0px;--row-gap:0px;--column-gap:0px}'
+)
+# Theme defaults (button colours, link colours, heading margins) leak into elements our CSS leaves at
+# browser defaults; :where() keeps these resets weaker than every real #dsi rule.
+RESET = (
+    # values match the browser defaults the original pages were designed against
+    '#dsi :where(button){font:inherit;line-height:normal;color:inherit;background:none;border:0;padding:1px 6px;'
+    'margin:0;border-radius:0;text-transform:none;letter-spacing:inherit;box-shadow:none;min-height:0}'
+    '#dsi :where(a){text-decoration:underline}#dsi :where(a):hover{color:inherit}'
+    '#dsi :where(h1,h2,h3,h4){font-family:inherit;color:inherit;margin-top:0;line-height:inherit;font-weight:bold}'
+    '#dsi :where(img){height:auto;border-radius:0;box-shadow:none}'
+    '#dsi :where(ul,ol){margin-top:0}'
+)
+
+
+# ---------- CSS: re-root every selector under #dsi ----------
+def split_top(s, sep=','):
+    out, depth, cur = [], 0, ''
+    for ch in s:
+        if ch in '([': depth += 1
+        elif ch in ')]': depth -= 1
+        if ch == sep and depth == 0:
+            out.append(cur); cur = ''
+        else:
+            cur += ch
+    out.append(cur)
+    return out
+
+
+def first_token(sel):
+    """Split off the first compound selector (up to the first top-level space)."""
+    depth = 0
+    for i, ch in enumerate(sel):
+        if ch in '([': depth += 1
+        elif ch in ')]': depth -= 1
+        elif ch == ' ' and depth == 0:
+            return sel[:i], sel[i + 1:].strip()
+    return sel, ''
+
+
+def scope(sel):
+    sel = sel.strip()
+    if not sel or sel == ':root':
+        return sel
+    tok, rest = first_token(sel)
+    if tok.startswith('html'):                      # html stays outside the snippet
+        if not rest:
+            return tok
+        r_tok, r_rest = first_token(rest)
+        if r_tok.startswith('body'):
+            return (tok + ' #dsi' + r_tok[4:] + (' ' + r_rest if r_rest else '')).strip()
+        return f'{tok} #dsi {rest}'
+    if tok.startswith('.nav-open'):                 # site.js toggles this class on <html>
+        if rest == 'body':                          # scroll lock while the phone menu is open: whole page
+            return sel
+        return f'{tok} #dsi {rest}'.strip()
+    if tok.startswith(':lang(') or tok.startswith('[dir='):  # language/direction live on <html>
+        return f'{tok} #dsi {rest}'.strip()
+    if tok.startswith('body'):
+        return ('#dsi' + tok[4:] + (' ' + rest if rest else '')).strip()
+    return '#dsi ' + sel
+
+
+def scope_css(css):
+    out, i, n = [], 0, len(css)
+    while i < n:
+        if css.startswith('/*', i):
+            j = css.index('*/', i) + 2; i = j; continue
+        if css[i].isspace():
+            out.append(css[i]); i += 1; continue
+        b = css.index('{', i)
+        head = css[i:b].strip()
+        # find the matching closing brace
+        depth, j = 0, b
+        while True:
+            if css[j] == '{': depth += 1
+            elif css[j] == '}':
+                depth -= 1
+                if depth == 0: break
+            j += 1
+        body = css[b + 1:j]
+        if head.startswith('@media') or head.startswith('@supports'):
+            out.append(head + '{' + scope_css(body) + '}')
+        elif head.startswith('@'):                  # @font-face, @keyframes: unchanged
+            out.append(head + '{' + body + '}')
+        else:
+            out.append(','.join(scope(s) for s in split_top(head)) + '{' + body + '}')
+        i = j + 1
+    return ''.join(out)
+
+
+# ---------- fonts: subset to the characters the site really uses ----------
+def used_chars(pages_html, dicts):
+    text = ''
+    for h in pages_html:
+        text += html.unescape(re.sub(r'<[^>]+>', ' ', h))
+    for d in dicts.values():
+        for v in d.values():
+            text += html.unescape(re.sub(r'<[^>]+>', ' ', v))
+    text += open(os.path.join(SITE, 'site.js'), encoding='utf-8').read()
+    chars = set(text) | set(text.upper()) | set(text.lower())
+    chars |= set(chr(c) for c in range(0x20, 0x7f))
+    chars |= set('–—„“”‚‘’«»…→↗←↖·©®€✺ ')
+    return ''.join(sorted(c for c in chars if c.isprintable() or c == ' '))
+
+
+def subset_font(path, chars):
+    with tempfile.TemporaryDirectory() as td:
+        txt = os.path.join(td, 'chars.txt'); out = os.path.join(td, 'out.woff2')
+        open(txt, 'w', encoding='utf-8').write(chars)
+        subprocess.run([sys.executable, '-m', 'fontTools.subset', path, f'--text-file={txt}', '--flavor=woff2',
+                        f'--output-file={out}', '--layout-features=*', '--no-hinting', '--desubroutinize'],
+                       check=True, capture_output=True)
+        return open(out, 'rb').read()
+
+
+def inline_fonts(css, chars):
+    total = 0
+    def rep(m):
+        nonlocal total
+        data = subset_font(os.path.join(ROOT, m.group(1).lstrip('/')), chars)
+        total += len(data)
+        return 'url(data:font/woff2;base64,' + base64.b64encode(data).decode() + ')'
+    css = re.sub(r'url\((/assets/fonts/[^)]+\.woff2)\)', rep, css)
+    return css, total
+
+
+# ---------- page assembly ----------
+def media_name(path):
+    if path.startswith('/assets/img/logos/'):
+        return 'dsi-logo-' + os.path.basename(path)
+    return 'dsi-' + os.path.basename(path)
+
+
+def page_url(rest):
+    name, _, frag = rest.partition('#')
+    url = '/' if name in ('', 'index') else '/' + SLUG[name] + '/'
+    return url + ('#' + frag if frag else '')
+
+
+def transform_js(js, media):
+    reps = [
+        ("var page=doc.body.getAttribute('data-page')||'index';",
+         "var page=(doc.getElementById('dsi')||doc.body).getAttribute('data-page')||'index';"),
+        ("h.logo='/assets/img/logos/'+h.key+'.png';",
+         "h.logo=" + json.dumps(media) + "+'dsi-logo-'+h.key+'.png';"),
+        ("fetch('/stepinn/i18n/'+l+'.json?v='+V).then(function(r){if(!r.ok)throw 0;return r.json();})",
+         "Promise.resolve((window.DSI_I18N||{})[l]).then(function(d){if(!d)throw 0;return d;})"),
+        # Elementor's editor inserts scripts without firing onload, so also start the map once Leaflet is there.
+        ("  if(typeof L!=='undefined')window.initMap();\n})();",
+         "  if(typeof L!=='undefined')window.initMap();\n"
+         "  var mt=setInterval(function(){if(typeof L!=='undefined'){clearInterval(mt);window.initMap();}},300);"
+         "setTimeout(function(){clearInterval(mt);},20000);\n})();"),
+    ]
+    for a, b in reps:
+        assert js.count(a) == 1, 'site.js changed, update build_wordpress.py: ' + a[:60]
+        js = js.replace(a, b)
+    return js.replace('</script', '<\\/script')
+
+
+def build_page(name, css_scoped, js, dicts, media):
+    src = open(os.path.join(SITE, name + '.html'), encoding='utf-8').read()
+    head = src[:src.index('<body')]
+    m = re.search(r'<body([^>]*)>(.*)</body>', src, re.S)
+    attrs, body = m.group(1), m.group(2)
+    page = re.search(r'data-page="([^"]+)"', attrs).group(1)
+    cls = (re.search(r'class="([^"]*)"', attrs) or [None, ''])[1]
+    head_js = re.search(r'<script>(\(function\(\)\{var L=.*?)</script>', head).group(1)
+    has_map = 'leaflet.min.css' in head
+
+    site_tag = re.search(r'<script src="/stepinn/site\.js\?v=\d+"></script>', body).group(0)
+    body = body.replace(site_tag, '<script>' + js + '</script>')
+
+    def rewrite(mm):
+        attr, path = mm.group(1), mm.group(2)
+        if path.startswith('/assets/img/'):
+            return f'{attr}="{media}{media_name(path.split("?")[0])}"'
+        if path.startswith('/stepinn/'):
+            return f'{attr}="{page_url(path[len("/stepinn/"):])}"'
+        if path == '/stepinn':
+            return f'{attr}="/"'
+        raise SystemExit(f'{name}: unexpected path {path}')
+    body = re.sub(r'\b(href|src)="(/[^"]*)"', rewrite, body)
+    assert '/assets/' not in body and '/stepinn' not in body, name
+
+    keys = set(re.findall(r'data-t="([^"]+)"', body)) | set(JS_KEYS) | {'title.' + page, 'desc.' + page}
+    i18n = {l: {k: d[k] for k in sorted(keys) if k in d} for l, d in dicts.items()}
+    i18n_js = 'window.DSI_I18N=' + json.dumps(i18n, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + ';'
+
+    parts = [
+        f'<!-- Do Step Inn · {dict((p, t) for p, _, _, t in PAGES)[name]} · Elementor: HTML-Widget, Seiten-Layout "Elementor Canvas" -->',
+    ]
+    if has_map:
+        parts.append('<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />')
+    parts.append('<style>' + ELEMENTOR_FIX + RESET + css_scoped + '</style>')
+    parts.append('<script>' + head_js + i18n_js + '</script>')
+    parts.append(f'<div id="dsi" data-page="{page}" class="{cls}">' + body.strip() + '</div>')
+    return '\n'.join(parts) + '\n'
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--media', default='/wp-content/uploads/2026/12/', help='URL folder of the uploaded photos (with trailing slash)')
+    ap.add_argument('--out', default=os.path.join(ROOT, 'wordpress'))
+    a = ap.parse_args()
+    media = a.media if a.media.endswith('/') else a.media + '/'
+    os.makedirs(a.out, exist_ok=True)
+
+    dicts = {}
+    for f in sorted(os.listdir(os.path.join(SITE, 'i18n'))):
+        if f.endswith('.json') and f != 'de.json':
+            dicts[f[:-5]] = json.load(open(os.path.join(SITE, 'i18n', f), encoding='utf-8'))
+    pages_html = [open(os.path.join(SITE, p + '.html'), encoding='utf-8').read() for p, *_ in PAGES]
+
+    css = open(os.path.join(SITE, 'style.css'), encoding='utf-8').read()
+    css, font_bytes = inline_fonts(css, used_chars(pages_html, dicts))
+    css = scope_css(css)
+    js = transform_js(open(os.path.join(SITE, 'site.js'), encoding='utf-8').read(), media)
+
+    images = set()
+    for (p, fn, _, title), h in zip(PAGES, pages_html):
+        images |= set(re.findall(r'"(/assets/img/[^"?#]+)', h))
+        out = build_page(p, css, js, dicts, media)
+        open(os.path.join(a.out, fn), 'w', encoding='utf-8').write(out)
+        print(f'{fn:24} {len(out.encode()) / 1024:7.0f} KB')
+    images |= {'/assets/img/logos/' + n for n in os.listdir(os.path.join(ROOT, 'assets/img/logos'))}
+
+    zpath = os.path.join(a.out, 'bilder-fuer-mediathek.zip')
+    with zipfile.ZipFile(zpath, 'w', zipfile.ZIP_STORED) as z:   # JPEG/PNG are already compressed
+        for path in sorted(images):
+            z.write(os.path.join(ROOT, path.lstrip('/')), media_name(path))
+    print(f'fonts {font_bytes / 1024:.0f} KB · {len(images)} images · {os.path.getsize(zpath) / 1e6:.1f} MB zip · media base {media}')
+
+
+if __name__ == '__main__':
+    main()
