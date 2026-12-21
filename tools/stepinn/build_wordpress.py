@@ -9,6 +9,8 @@ point at them under MEDIA_BASE.
 All CSS selectors are re-rooted under #dsi so the WordPress theme and Elementor's kit styles cannot
 override them, and the Elementor wrappers around the widget are stretched to full width.
 
+Also writes alle-seiten-in-einem.html: every page in one snippet, switched by the address (#/haeuser, …).
+
 Usage:  python3 tools/stepinn/build.py && python3 tools/stepinn/build_wordpress.py [--media /wp-content/uploads/2026/12/] [--out wordpress]
 """
 import argparse, base64, html, io, json, os, re, subprocess, sys, tempfile, zipfile
@@ -234,6 +236,125 @@ def build_page(name, css_scoped, js, dicts, media):
     return '\n'.join(parts) + '\n'
 
 
+# ---------- one snippet for the whole site ----------
+# All pages in one HTML widget: each page's <main> sits in a <template>, a small router shows the one the
+# address names (#/haeuser, #/historie, … ; #/haeuser/buchen jumps to a section on that page).
+ONE_FILE = 'alle-seiten-in-einem.html'
+
+ROUTER_JS = r'''(function(){
+var root=document.getElementById('dsi'),view=document.getElementById('dsi-view'),cur=null;
+function tpl(p){return root.querySelector('template[data-view="'+p+'"]');}
+function show(p){
+  var t=tpl(p)||tpl('index');p=t.getAttribute('data-view');
+  view.innerHTML='';view.appendChild(t.content.cloneNode(true));
+  root.setAttribute('data-page',p);root.className=t.getAttribute('data-class');
+  root.querySelectorAll('.nav a[href^="#/"]').forEach(function(a){
+    if(a.getAttribute('href')===(p==='index'?'#/':'#/'+p))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+  });
+  cur=p;return p;
+}
+function go(first){
+  var h='';try{h=decodeURIComponent(location.hash.slice(1));}catch(e){}
+  var p=null,f=h,changed=false;
+  if(h.charAt(0)==='/'){var a=h.slice(1).split('/');p=a[0]||'index';f=a[1]||'';}
+  else if(f&&!(cur&&view.querySelector('[id="'+f.replace(/"/g,'')+'"]'))){
+    var ts=root.querySelectorAll('template[data-view]');
+    for(var i=0;i<ts.length;i++)if(ts[i].content.getElementById(f)){p=ts[i].getAttribute('data-view');break;}
+  }
+  if(!p)p=cur||'index';
+  if(p!==cur){show(p);changed=true;if(!first&&window.dsiView)window.dsiView(cur);}
+  var el=f&&document.getElementById(f);
+  if(el)jump(el);else if(changed&&!first)window.scrollTo(0,0);
+}
+/* photos above the section are still loading and push it down: re-aim until they settle or the visitor scrolls */
+var aim=0;
+function jump(el){
+  var id=++aim,n=0;el.scrollIntoView();
+  function stop(){aim++;}
+  ['wheel','touchstart','keydown'].forEach(function(ev){window.addEventListener(ev,stop,{once:true,passive:true});});
+  (function again(){if(id!==aim||++n>12)return;setTimeout(function(){if(id===aim){el.scrollIntoView();again();}},250);})();
+}
+go(true);
+window.addEventListener('hashchange',function(){go(false);});
+root.addEventListener('click',function(e){
+  /* a link to the page (or section) already showing: no hashchange fires, so scroll here */
+  var a=e.target.closest('a[href^="#/"]');if(!a)return;
+  var href=a.getAttribute('href');if(href!==(location.hash||'#/'))return;
+  e.preventDefault();if(href.split('/')[2])go(false);else window.scrollTo(0,0);
+});
+})();'''
+
+# Lets site.js redo its per-page work (route cards, translations, reveal, parallax, map) after a page switch.
+VIEW_JS = (
+    "  window.dsiView=function(p){page=p;renderRoutes();applyLang();"
+    "pxEls=[].slice.call(doc.querySelectorAll('[data-speed],[data-speed-x]'));"
+    "doc.querySelectorAll('#dsi-view .reveal').forEach(function(el){if(io)io.observe(el);else el.classList.add('in');});"
+    "window.initMap();closeNav();requestParallax();};\n"
+)
+
+
+def onepage_js(js):
+    a = "  var rl=doc.getElementById('routelist');\n  if(rl){"
+    b = "    }).join('');\n  }\n"
+    assert js.count(a) == 1 and js.count(b) == 1, 'site.js changed, update build_wordpress.py (routelist)'
+    js = js.replace(a, "  function renderRoutes(){\n" + a).replace(b, b + "  }\n  renderRoutes();\n")
+    end = js.rindex('})();')
+    return js[:end] + VIEW_JS + js[end:]
+
+
+def onepage_url(rest):
+    name, _, frag = rest.partition('#')
+    name = name or 'index'
+    if name not in SLUG:
+        raise SystemExit('unexpected link /stepinn/' + rest)
+    url = '#/' if name == 'index' and not frag else '#/' + name
+    return url + ('/' + frag if frag else '')
+
+
+def build_onepage(css_scoped, js, dicts, media):
+    def rewrite(mm):
+        attr, path = mm.group(1), mm.group(2)
+        if path.startswith('/assets/img/'):
+            return f'{attr}="{media}{media_name(path.split("?")[0])}"'
+        if path.startswith('/stepinn/'):
+            return f'{attr}="{onepage_url(path[len("/stepinn/"):])}"'
+        if path == '/stepinn':
+            return f'{attr}="#/"'
+        raise SystemExit(f'unexpected path {path}')
+
+    shell = None
+    templates, keys = [], set(JS_KEYS)
+    for name, *_ in PAGES:
+        src = open(os.path.join(SITE, name + '.html'), encoding='utf-8').read()
+        m = re.search(r'<body([^>]*)>(.*)</body>', src, re.S)
+        body = re.sub(r'<script src="/stepinn/site\.js\?v=\d+"></script>', '<!--DSI-SITE-JS-->', m.group(2))
+        attrs, body = m.group(1), re.sub(r'\b(href|src)="(/[^"]*)"', rewrite, body)
+        assert '/assets/' not in body and '/stepinn' not in body, name
+        cls = (re.search(r'class="([^"]*)"', attrs) or [None, ''])[1]
+        main = re.search(r'<main\b.*?</main>', body, re.S).group(0)
+        templates.append(f'<template data-view="{name}" data-class="{cls}">{main}</template>')
+        keys |= set(re.findall(r'data-t="([^"]+)"', body)) | {'title.' + name, 'desc.' + name}
+        if name == 'index':
+            head = src[:src.index('<body')]
+            head_js = re.search(r'<script>(\(function\(\)\{var L=.*?)</script>', head).group(1)
+            shell = body
+    # header + footer from the start page; the page content is swapped in between them
+    main = re.search(r'<main\b.*?</main>', shell, re.S).group(0)
+    shell = shell.replace(main, '<div id="dsi-view"></div>\n' + '\n'.join(templates))
+    shell = shell.replace('<!--DSI-SITE-JS-->', '<script>' + ROUTER_JS + '</script>\n<script>' + onepage_js(js) + '</script>')
+
+    i18n = {l: {k: d[k] for k in sorted(keys) if k in d} for l, d in dicts.items()}
+    i18n_js = 'window.DSI_I18N=' + json.dumps(i18n, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + ';'
+    parts = [
+        '<!-- Do Step Inn · alle Seiten in einem · Elementor: HTML-Widget, Seiten-Layout "Elementor Canvas" -->',
+        '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />',
+        '<style>' + ELEMENTOR_FIX + RESET + css_scoped + '</style>',
+        '<script>' + head_js + i18n_js + '</script>',
+        '<div id="dsi" data-page="index" class="has-hero">' + shell.strip() + '</div>',
+    ]
+    return '\n'.join(parts) + '\n'
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--media', default='/wp-content/uploads/2026/12/', help='URL folder of the uploaded photos (with trailing slash)')
@@ -259,6 +380,9 @@ def main():
         out = build_page(p, css, js, dicts, media)
         open(os.path.join(a.out, fn), 'w', encoding='utf-8').write(out)
         print(f'{fn:24} {len(out.encode()) / 1024:7.0f} KB')
+    out = build_onepage(css, js, dicts, media)
+    open(os.path.join(a.out, ONE_FILE), 'w', encoding='utf-8').write(out)
+    print(f'{ONE_FILE:24} {len(out.encode()) / 1024:7.0f} KB')
     images |= {'/assets/img/logos/' + n for n in os.listdir(os.path.join(ROOT, 'assets/img/logos'))}
 
     zpath = os.path.join(a.out, 'bilder-fuer-mediathek.zip')
