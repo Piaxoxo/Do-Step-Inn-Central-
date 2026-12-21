@@ -3,15 +3,16 @@
 
 Each page becomes one self-contained snippet: markup, CSS, JavaScript, the translations that page
 needs, and subsetted fonts as data URIs (the privacy policy says fonts are self-hosted, so nothing is
-loaded from a font CDN). Photos and logos go into a ZIP for the WordPress media library; the snippets
-point at them under MEDIA_BASE.
+loaded from a font CDN). Photos and logos load from the published site by default, so nothing has to be
+uploaded; with --media /wp-content/uploads/YYYY/MM/ they come from the WordPress media library instead (a
+ZIP with the renamed files is written for that).
 
 All CSS selectors are re-rooted under #dsi so the WordPress theme and Elementor's kit styles cannot
 override them, and the Elementor wrappers around the widget are stretched to full width.
 
 Also writes alle-seiten-in-einem.html: every page in one snippet, switched by the address (#/haeuser, …).
 
-Usage:  python3 tools/stepinn/build.py && python3 tools/stepinn/build_wordpress.py [--media /wp-content/uploads/2026/12/] [--out wordpress]
+Usage:  python3 tools/stepinn/build.py && python3 tools/stepinn/build_wordpress.py [--media https://do-step-inn-central.vercel.app | /wp-content/uploads/2026/12/] [--out wordpress]
 """
 import argparse, base64, html, io, json, os, re, subprocess, sys, tempfile, zipfile
 
@@ -170,6 +171,13 @@ def media_name(path):
     return 'dsi-' + os.path.basename(path)
 
 
+def img_url(media, path):
+    """Photos either from the WordPress media library (renamed dsi-…) or straight from the published site."""
+    if media.startswith('http') and not '/wp-content/' in media:
+        return media.rstrip('/') + path
+    return media + media_name(path)
+
+
 def page_url(rest):
     name, _, frag = rest.partition('#')
     url = '/' if name in ('', 'index') else '/' + SLUG[name] + '/'
@@ -181,7 +189,7 @@ def transform_js(js, media):
         ("var page=doc.body.getAttribute('data-page')||'index';",
          "var page=(doc.getElementById('dsi')||doc.body).getAttribute('data-page')||'index';"),
         ("h.logo='/assets/img/logos/'+h.key+'.png';",
-         "h.logo=" + json.dumps(media) + "+'dsi-logo-'+h.key+'.png';"),
+         "h.logo=" + json.dumps(img_url(media, '/assets/img/logos/X.png').replace('X.png', '')) + "+h.key+'.png';"),
         ("fetch('/stepinn/i18n/'+l+'.json?v='+V).then(function(r){if(!r.ok)throw 0;return r.json();})",
          "Promise.resolve((window.DSI_I18N||{})[l]).then(function(d){if(!d)throw 0;return d;})"),
         # Elementor's editor inserts scripts without firing onload, so also start the map once Leaflet is there.
@@ -212,14 +220,14 @@ def build_page(name, css_scoped, js, dicts, media):
     def rewrite(mm):
         attr, path = mm.group(1), mm.group(2)
         if path.startswith('/assets/img/'):
-            return f'{attr}="{media}{media_name(path.split("?")[0])}"'
+            return f'{attr}="{img_url(media, path.split("?")[0])}"'
         if path.startswith('/stepinn/'):
             return f'{attr}="{page_url(path[len("/stepinn/"):])}"'
         if path == '/stepinn':
             return f'{attr}="/"'
         raise SystemExit(f'{name}: unexpected path {path}')
     body = re.sub(r'\b(href|src)="(/[^"]*)"', rewrite, body)
-    assert '/assets/' not in body and '/stepinn' not in body, name
+    assert '"/assets/' not in body and '"/stepinn' not in body, name
 
     keys = set(re.findall(r'data-t="([^"]+)"', body)) | set(JS_KEYS) | {'title.' + page, 'desc.' + page}
     i18n = {l: {k: d[k] for k in sorted(keys) if k in d} for l, d in dicts.items()}
@@ -315,7 +323,7 @@ def build_onepage(css_scoped, js, dicts, media):
     def rewrite(mm):
         attr, path = mm.group(1), mm.group(2)
         if path.startswith('/assets/img/'):
-            return f'{attr}="{media}{media_name(path.split("?")[0])}"'
+            return f'{attr}="{img_url(media, path.split("?")[0])}"'
         if path.startswith('/stepinn/'):
             return f'{attr}="{onepage_url(path[len("/stepinn/"):])}"'
         if path == '/stepinn':
@@ -329,7 +337,7 @@ def build_onepage(css_scoped, js, dicts, media):
         m = re.search(r'<body([^>]*)>(.*)</body>', src, re.S)
         body = re.sub(r'<script src="/stepinn/site\.js\?v=\d+"></script>', '<!--DSI-SITE-JS-->', m.group(2))
         attrs, body = m.group(1), re.sub(r'\b(href|src)="(/[^"]*)"', rewrite, body)
-        assert '/assets/' not in body and '/stepinn' not in body, name
+        assert '"/assets/' not in body and '"/stepinn' not in body, name
         cls = (re.search(r'class="([^"]*)"', attrs) or [None, ''])[1]
         main = re.search(r'<main\b.*?</main>', body, re.S).group(0)
         templates.append(f'<template data-view="{name}" data-class="{cls}">{main}</template>')
@@ -357,10 +365,13 @@ def build_onepage(css_scoped, js, dicts, media):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--media', default='/wp-content/uploads/2026/12/', help='URL folder of the uploaded photos (with trailing slash)')
+    ap.add_argument('--media', default='https://do-step-inn-central.vercel.app',
+                    help='where the photos load from: the published site (default, nothing to upload) '
+                         'or a media-library folder such as /wp-content/uploads/2026/12/')
     ap.add_argument('--out', default=os.path.join(ROOT, 'wordpress'))
     a = ap.parse_args()
-    media = a.media if a.media.endswith('/') else a.media + '/'
+    from_site = a.media.startswith('http') and '/wp-content/' not in a.media
+    media = a.media.rstrip('/') if from_site else a.media.rstrip('/') + '/'
     os.makedirs(a.out, exist_ok=True)
 
     dicts = {}
@@ -386,6 +397,11 @@ def main():
     images |= {'/assets/img/logos/' + n for n in os.listdir(os.path.join(ROOT, 'assets/img/logos'))}
 
     zpath = os.path.join(a.out, 'bilder-fuer-mediathek.zip')
+    if from_site:
+        if os.path.exists(zpath):
+            os.remove(zpath)
+        print(f'fonts {font_bytes / 1024:.0f} KB · {len(images)} images load from {media}')
+        return
     with zipfile.ZipFile(zpath, 'w', zipfile.ZIP_STORED) as z:   # JPEG/PNG are already compressed
         for path in sorted(images):
             z.write(os.path.join(ROOT, path.lstrip('/')), media_name(path))
