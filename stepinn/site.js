@@ -1,10 +1,13 @@
 /* Do Step Inn — shared behaviour: languages, header, parallax, reveal-on-scroll, map with logo markers. */
 (function(){
-  var V='9';
+  var V='10';
   var doc=document, root=doc.documentElement;
   var LANGS=['de','en','es','fr','it','pt','nl','pl','cs','sk','hu','ro','hr','ru','uk','tr','zh','ja','ko','ar'];
   var RTL=['ar'];
   var page=doc.body.getAttribute('data-page')||'index';
+
+  /* the booking tool reads its language once, when it starts: set it before its script runs (German or English only) */
+  doc.querySelectorAll('ibe-up').forEach(function(el){el.setAttribute('language',(window.__dsiLang||'de')==='de'?'de':'en');});
 
   var y=doc.getElementById('yr');if(y)y.textContent=new Date().getFullYear();
 
@@ -47,8 +50,7 @@
     root.lang=cur;root.dir=RTL.indexOf(cur)>-1?'rtl':'ltr';
     doc.querySelectorAll('.lang__cur').forEach(function(el){el.textContent=cur.toUpperCase();});
     doc.querySelectorAll('[data-lang]').forEach(function(b){if(b.getAttribute('data-lang')===cur)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});
-    /* the booking tool is asked for German or English; other languages fall back to English */
-    doc.querySelectorAll('ibe-up').forEach(function(el){el.setAttribute('language',cur==='de'?'de':'en');});
+    ibeLanguage(cur==='de'?'de':'en');
     root.classList.remove('i18n-wait');
     requestParallax();
   }
@@ -71,6 +73,53 @@
     doc.addEventListener('click',function(e){if(!e.target.closest('.lang'))closeLang();});
     doc.addEventListener('keydown',function(e){if(e.key==='Escape'){closeLang();closeNav();}});
   }
+
+  /* ---------- booking tool ----------
+     It offers German and English only; every other language gets English. Once it has started it
+     no longer listens to the language attribute: a custom element is swapped for a fresh copy,
+     otherwise the page reloads once (the chosen language is saved, so it starts in that language). */
+  function ibeLanguage(want){
+    doc.querySelectorAll('ibe-up').forEach(function(el){
+      if(el.getAttribute('language')===want)return;
+      var started=el.childElementCount>0||!!el.shadowRoot;
+      if(!started){el.setAttribute('language',want);return;}
+      if(window.customElements&&customElements.get('ibe-up')){
+        var fresh=doc.createElement('ibe-up');
+        [].forEach.call(el.attributes,function(a){fresh.setAttribute(a.name,a.value);});
+        fresh.setAttribute('language',want);el.parentNode.replaceChild(fresh,el);return;
+      }
+      try{if(sessionStorage.getItem('dsi-ibe-reload')===want)return;sessionStorage.setItem('dsi-ibe-reload',want);}catch(e){return;}
+      location.reload();
+    });
+  }
+  /* When the booking tool moves to its next step (room chosen, guest details …) it jumps to the very
+     top of the page. Right after a click inside the tool, such a jump goes to the top of the booking
+     box instead, so the guest stays where they are booking. */
+  var ibeT=0, _scrollTo=window.scrollTo, _scroll=window.scroll;
+  function ibeRecent(){return Date.now()-ibeT<2500;}
+  function ibeAim(){
+    var w=doc.querySelector('ibe-up');if(!w)return;
+    var box=w.closest('.bookmount')||w, r=box.getBoundingClientRect(), bar=(top?top.offsetHeight:0)+12;
+    if(r.top<bar-2||r.top>window.innerHeight*0.5)_scrollTo.call(window,0,Math.max(0,window.scrollY+r.top-bar));
+  }
+  function toTop(a,b){var y=a&&typeof a==='object'?a.top:b;return y===0||y==='0';}
+  window.scrollTo=function(a,b){if(ibeRecent()&&toTop(a,b)){ibeAim();return;}return _scrollTo.apply(window,arguments);};
+  window.scroll=function(a,b){if(ibeRecent()&&toTop(a,b)){ibeAim();return;}return _scroll.apply(window,arguments);};
+  doc.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('ibe-up'))ibeT=Date.now();},true);
+  window.addEventListener('hashchange',function(){
+    var m=/^#\/([^\/]*)/.exec(location.hash);
+    if(m&&['','index','haeuser','historie','impressum','datenschutz','agb'].indexOf(m[1])<0)ibeT=Date.now();
+  });
+  ['wheel','touchmove','keydown'].forEach(function(ev){window.addEventListener(ev,function(e){if(!(e.target.closest&&e.target.closest('ibe-up')))ibeT=0;},{passive:true});});
+  /* also catch a jump made another way (scrollTop = 0, possibly animated): as soon as the box drops away below */
+  var lastY=window.scrollY;
+  window.addEventListener('scroll',function(){
+    var up=window.scrollY<lastY-40;lastY=window.scrollY;
+    if(!up||!ibeRecent())return;
+    var w=doc.querySelector('ibe-up');if(!w)return;
+    var box=w.closest('.bookmount')||w;
+    if(box.getBoundingClientRect().top>window.innerHeight*0.6){ibeT=Date.now();ibeAim();}
+  },{passive:true});
 
   /* ---------- header ---------- */
   var top=doc.getElementById('top'), burger=doc.querySelector('.burger');

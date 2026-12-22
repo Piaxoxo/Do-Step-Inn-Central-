@@ -254,7 +254,11 @@ var root=document.getElementById('dsi'),view=document.getElementById('dsi-view')
 function tpl(p){return root.querySelector('template[data-view="'+p+'"]');}
 function show(p){
   var t=tpl(p)||tpl('index');p=t.getAttribute('data-view');
+  /* the booking tool starts only once: its one live copy moves between the pages' booking boxes */
+  var ibe=document.querySelector('ibe-up'),park=document.getElementById('dsi-ibe-park');
+  if(ibe&&park&&view.contains(ibe))park.appendChild(ibe);
   view.innerHTML='';view.appendChild(t.content.cloneNode(true));
+  var slot=view.querySelector('.dsi-ibe-slot');if(ibe&&slot)slot.parentNode.replaceChild(ibe,slot);
   root.setAttribute('data-page',p);root.className=t.getAttribute('data-class');
   root.querySelectorAll('.nav a[href^="#/"]').forEach(function(a){
     if(a.getAttribute('href')===(p==='index'?'#/':'#/'+p))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
@@ -264,7 +268,14 @@ function show(p){
 function go(first){
   var h='';try{h=decodeURIComponent(location.hash.slice(1));}catch(e){}
   var p=null,f=h,changed=false;
-  if(h.charAt(0)==='/'){var a=h.slice(1).split('/');p=a[0]||'index';f=a[1]||'';}
+  if(h.charAt(0)==='/'){
+    var a=h.slice(1).split('/');
+    if(a[0]&&!tpl(a[0])){            /* an address of the booking tool (#/booking/…): not a page */
+      if(!first)return;
+      a=['index','buchen'];
+    }
+    p=a[0]||'index';f=a[1]||'';
+  }
   else if(f&&!(cur&&view.querySelector('[id="'+f.replace(/"/g,'')+'"]'))){
     var ts=root.querySelectorAll('template[data-view]');
     for(var i=0;i<ts.length;i++)if(ts[i].content.getElementById(f)){p=ts[i].getAttribute('data-view');break;}
@@ -340,6 +351,10 @@ def build_onepage(css_scoped, js, dicts, media):
         assert '"/assets/' not in body and '"/stepinn' not in body, name
         cls = (re.search(r'class="([^"]*)"', attrs) or [None, ''])[1]
         main = re.search(r'<main\b.*?</main>', body, re.S).group(0)
+        ibes = re.findall(r'<ibe-up\b[^>]*></ibe-up>', main)
+        if ibes:
+            ibe_tag = ibes[0]
+            main = re.sub(r'<ibe-up\b[^>]*></ibe-up>', '<div class="dsi-ibe-slot"></div>', main)
         templates.append(f'<template data-view="{name}" data-class="{cls}">{main}</template>')
         keys |= set(re.findall(r'data-t="([^"]+)"', body)) | {'title.' + name, 'desc.' + name}
         if name == 'index':
@@ -348,7 +363,8 @@ def build_onepage(css_scoped, js, dicts, media):
             shell = body
     # header + footer from the start page; the page content is swapped in between them
     main = re.search(r'<main\b.*?</main>', shell, re.S).group(0)
-    shell = shell.replace(main, '<div id="dsi-view"></div>\n' + '\n'.join(templates))
+    shell = shell.replace(main, '<div id="dsi-view"></div>\n<div id="dsi-ibe-park" hidden>' + ibe_tag + '</div>\n'
+                          + '\n'.join(templates))
     shell = shell.replace('<!--DSI-SITE-JS-->', '<script>' + ROUTER_JS + '</script>\n<script>' + onepage_js(js) + '</script>')
 
     i18n = {l: {k: d[k] for k in sorted(keys) if k in d} for l, d in dicts.items()}

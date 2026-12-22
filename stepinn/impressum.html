@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#17110A" />
 <script>(function(){var L=["de", "en", "es", "fr", "it", "pt", "nl", "pl", "cs", "sk", "hu", "ro", "hr", "ru", "uk", "tr", "zh", "ja", "ko", "ar"],l='de';try{var q=new URLSearchParams(location.search).get('lang'),s=localStorage.getItem('dsi-lang');if(q&&L.indexOf(q)>-1){l=q;localStorage.setItem('dsi-lang',q)}else if(s&&L.indexOf(s)>-1){l=s}else{var n=navigator.languages||[navigator.language||'de'];for(var i=0;i<n.length;i++){var c=String(n[i]).slice(0,2).toLowerCase();if(L.indexOf(c)>-1){l=c;break}}}}catch(e){}window.__dsiLang=l;if(l!=='de')document.documentElement.classList.add('i18n-wait')})();</script>
 <link rel="preload" href="/assets/fonts/stepinn/unbounded-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="/stepinn/style.css?v=9" />
+<link rel="stylesheet" href="/stepinn/style.css?v=10" />
 </head>
 <body data-page="impressum" class="plain">
 <header class="top" id="top">
@@ -122,6 +122,7 @@
           <li><a href="/stepinn/historie" data-t="c.n.story">Historie</a></li>
           <li><a href="/stepinn/#karte" data-t="c.n.map">Karte</a></li>
           <li><a href="/stepinn/#buchen" data-t="c.book">Jetzt buchen</a></li>
+          <li><a href="/stepinn/#kontakt" data-t="c.f.contact">Kontakt</a></li>
         </ul>
       </div>
       <div>
@@ -132,6 +133,13 @@
           <li><a href="/stepinn/agb" data-t="c.l.agb">AGB</a></li>
         </ul>
       </div>
+      <div>
+        <h4 data-t="c.f.contact">Kontakt</h4>
+        <ul class="footer__ct">
+          <li><small data-t="c.ct.solo.h">Einzelgäste</small><a href="tel:+4369919232769">+43 699 192 32 769</a><a href="mailto:office@dostepinn.at">office@dostepinn.at</a></li>
+          <li><small data-t="c.ct.grp.h">Gruppen &amp; Firmen</small><a href="tel:+436763682844">+43 676 368 28 44</a><a href="mailto:reservierung@dostepinn.at">reservierung@dostepinn.at</a></li>
+        </ul>
+      </div>
     </div>
     <div class="footer__legal">
       <span>© <span id="yr">2026</span> Do Step Inn · Wien</span>
@@ -140,6 +148,6 @@
   </div>
 </footer>
 
-<script src="/stepinn/site.js?v=9"></script>
+<script src="/stepinn/site.js?v=10"></script>
 </body>
 </html>

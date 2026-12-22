@@ -13,7 +13,7 @@ import json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SRC = os.path.join(ROOT, 'tools', 'stepinn', 'pages')
 OUT = os.path.join(ROOT, 'stepinn')
-V = '9'  # cache-busting version for css/js/i18n
+V = '10'  # cache-busting version for css/js/i18n
 
 LANGS = [('de', 'Deutsch'), ('en', 'English'), ('es', 'Español'), ('fr', 'Français'), ('it', 'Italiano'),
          ('pt', 'Português'), ('nl', 'Nederlands'), ('pl', 'Polski'), ('cs', 'Čeština'), ('sk', 'Slovenčina'),
@@ -144,6 +144,7 @@ def footer(p):
           <li><a href="/stepinn/historie" data-t="c.n.story">Historie</a></li>
           <li><a href="/stepinn/#karte" data-t="c.n.map">Karte</a></li>
           <li><a href="/stepinn/#buchen" data-t="c.book">Jetzt buchen</a></li>
+          <li><a href="/stepinn/#kontakt" data-t="c.f.contact">Kontakt</a></li>
         </ul>
       </div>
       <div>
@@ -152,6 +153,13 @@ def footer(p):
           <li><a href="/stepinn/impressum" data-t="c.l.imp">Impressum</a></li>
           <li><a href="/stepinn/datenschutz" data-t="c.l.priv">Datenschutz</a></li>
           <li><a href="/stepinn/agb" data-t="c.l.agb">AGB</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 data-t="c.f.contact">Kontakt</h4>
+        <ul class="footer__ct">
+          <li><small data-t="c.ct.solo.h">Einzelgäste</small><a href="tel:+4369919232769">+43 699 192 32 769</a><a href="mailto:office@dostepinn.at">office@dostepinn.at</a></li>
+          <li><small data-t="c.ct.grp.h">Gruppen &amp; Firmen</small><a href="tel:+436763682844">+43 676 368 28 44</a><a href="mailto:reservierung@dostepinn.at">reservierung@dostepinn.at</a></li>
         </ul>
       </div>
     </div>
